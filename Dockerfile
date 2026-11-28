@@ -7,7 +7,7 @@
 #
 # Encoding uses the software encoder (libx264) by default, which works everywhere.
 # Hardware encoders need the GPU to be passed to the container (see compose.yaml).
-FROM node:24-bookworm-slim
+FROM node:26-bookworm-slim
 
 # ffmpeg (with ffprobe) from Debian: libx264 for software encoding, VAAPI support for Intel
 # and AMD GPUs on Linux. No other tool is needed.
