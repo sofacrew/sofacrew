@@ -21,7 +21,7 @@
     "ws": "^8.23.0"
   },
   "devDependencies": {
-    "vitest": "^2.1.1"
+    "vitest": "^5.1.2"
   },
   "allowScripts": {
     "esbuild@0.21.5": true
