@@ -34,9 +34,9 @@ Sofacrew is released under the MIT licence (see [LICENSE](LICENSE)). It relies o
 
 ## Production dependencies
 
-74 packages (direct and indirect):
+73 packages (direct and indirect). The exact versions are in `package-lock.json`.
 
-- 66 × MIT
+- 65 × MIT
 - 2 × OFL-1.1
 - 2 × ISC
 - 1 × Apache-2.0
@@ -44,79 +44,78 @@ Sofacrew is released under the MIT licence (see [LICENSE](LICENSE)). It relies o
 - 1 × BSD-3-Clause
 - 1 × GPL-3.0
 
-| Package | Version | Licence |
-|---|---|---|
-| @fontsource/ibm-plex-mono | 5.3.0 | OFL-1.1 |
-| @fontsource/ibm-plex-sans | 5.3.0 | OFL-1.1 |
-| accepts | 1.3.8 | MIT |
-| array-flatten | 1.1.1 | MIT |
-| body-parser | 1.20.9 | MIT |
-| bytes | 3.1.2 | MIT |
-| call-bind-apply-helpers | 1.0.2 | MIT |
-| call-bound | 1.0.4 | MIT |
-| content-disposition | 0.5.4 | MIT |
-| content-type | 1.0.5 | MIT |
-| cookie | 0.7.2 | MIT |
-| cookie-signature | 1.0.7 | MIT |
-| debug | 2.6.9 | MIT |
-| depd | 2.0.0 | MIT |
-| destroy | 1.2.0 | MIT |
-| dunder-proto | 1.0.1 | MIT |
-| ee-first | 1.1.1 | MIT |
-| encodeurl | 2.0.0 | MIT |
-| es-define-property | 1.0.1 | MIT |
-| es-errors | 1.3.0 | MIT |
-| es-object-atoms | 1.1.2 | MIT |
-| escape-html | 1.0.3 | MIT |
-| etag | 1.8.1 | MIT |
-| express | 4.22.3 | MIT |
-| finalhandler | 1.3.2 | MIT |
-| forwarded | 0.2.0 | MIT |
-| fresh | 0.5.2 | MIT |
-| function-bind | 1.1.2 | MIT |
-| get-intrinsic | 1.3.0 | MIT |
-| get-proto | 1.0.1 | MIT |
-| gopd | 1.2.0 | MIT |
-| has-symbols | 1.1.0 | MIT |
-| hasown | 2.0.4 | MIT |
-| hls.js | 1.7.3 | Apache-2.0 |
-| http-errors | 2.0.1 | MIT |
-| iconv-lite | 0.4.24 | MIT |
-| inherits | 2.0.4 | ISC |
-| ipaddr.js | 1.9.1 | MIT |
-| jassub | 1.8.8 | LGPL-2.1-or-later AND (FTL OR GPL-2.0-or-later) AND MIT AND MIT-Modern-Variant AND ISC AND NTP AND Zlib AND BSL-1.0 |
-| math-intrinsics | 1.1.0 | MIT |
-| media-typer | 0.3.0 | MIT |
-| merge-descriptors | 1.0.3 | MIT |
-| methods | 1.1.2 | MIT |
-| mime | 1.6.0 | MIT |
-| mime-db | 1.52.0 | MIT |
-| mime-types | 2.1.35 | MIT |
-| ms | 2.0.0 | MIT |
-| ms | 2.1.3 | MIT |
-| negotiator | 0.6.3 | MIT |
-| object-inspect | 1.13.4 | MIT |
-| on-finished | 2.4.1 | MIT |
-| parseurl | 1.3.3 | MIT |
-| path-to-regexp | 0.1.13 | MIT |
-| proxy-addr | 2.0.8 | MIT |
-| qs | 6.17.1 | BSD-3-Clause |
-| range-parser | 1.2.1 | MIT |
-| raw-body | 2.5.3 | MIT |
-| rvfc-polyfill | 1.0.8 | GPL-3.0 |
-| safe-buffer | 5.2.1 | MIT |
-| safer-buffer | 2.1.2 | MIT |
-| send | 0.19.2 | MIT |
-| serve-static | 1.16.3 | MIT |
-| setprototypeof | 1.2.0 | ISC |
-| side-channel | 1.1.1 | MIT |
-| side-channel-list | 1.0.1 | MIT |
-| side-channel-map | 1.0.1 | MIT |
-| side-channel-weakmap | 1.0.2 | MIT |
-| statuses | 2.0.2 | MIT |
-| toidentifier | 1.0.1 | MIT |
-| type-is | 1.6.18 | MIT |
-| unpipe | 1.0.0 | MIT |
-| utils-merge | 1.0.1 | MIT |
-| vary | 1.1.2 | MIT |
-| ws | 8.21.3 | MIT |
+| Package | Licence |
+|---|---|
+| @fontsource/ibm-plex-mono | OFL-1.1 |
+| @fontsource/ibm-plex-sans | OFL-1.1 |
+| accepts | MIT |
+| array-flatten | MIT |
+| body-parser | MIT |
+| bytes | MIT |
+| call-bind-apply-helpers | MIT |
+| call-bound | MIT |
+| content-disposition | MIT |
+| content-type | MIT |
+| cookie | MIT |
+| cookie-signature | MIT |
+| debug | MIT |
+| depd | MIT |
+| destroy | MIT |
+| dunder-proto | MIT |
+| ee-first | MIT |
+| encodeurl | MIT |
+| es-define-property | MIT |
+| es-errors | MIT |
+| es-object-atoms | MIT |
+| escape-html | MIT |
+| etag | MIT |
+| express | MIT |
+| finalhandler | MIT |
+| forwarded | MIT |
+| fresh | MIT |
+| function-bind | MIT |
+| get-intrinsic | MIT |
+| get-proto | MIT |
+| gopd | MIT |
+| has-symbols | MIT |
+| hasown | MIT |
+| hls.js | Apache-2.0 |
+| http-errors | MIT |
+| iconv-lite | MIT |
+| inherits | ISC |
+| ipaddr.js | MIT |
+| jassub | LGPL-2.1-or-later AND (FTL OR GPL-2.0-or-later) AND MIT AND MIT-Modern-Variant AND ISC AND NTP AND Zlib AND BSL-1.0 |
+| math-intrinsics | MIT |
+| media-typer | MIT |
+| merge-descriptors | MIT |
+| methods | MIT |
+| mime | MIT |
+| mime-db | MIT |
+| mime-types | MIT |
+| ms | MIT |
+| negotiator | MIT |
+| object-inspect | MIT |
+| on-finished | MIT |
+| parseurl | MIT |
+| path-to-regexp | MIT |
+| proxy-addr | MIT |
+| qs | BSD-3-Clause |
+| range-parser | MIT |
+| raw-body | MIT |
+| rvfc-polyfill | GPL-3.0 |
+| safe-buffer | MIT |
+| safer-buffer | MIT |
+| send | MIT |
+| serve-static | MIT |
+| setprototypeof | ISC |
+| side-channel | MIT |
+| side-channel-list | MIT |
+| side-channel-map | MIT |
+| side-channel-weakmap | MIT |
+| statuses | MIT |
+| toidentifier | MIT |
+| type-is | MIT |
+| unpipe | MIT |
+| utils-merge | MIT |
+| vary | MIT |
+| ws | MIT |

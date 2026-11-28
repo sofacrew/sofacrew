@@ -44,6 +44,38 @@ describe('isCopyleft', () => {
   });
 });
 
+// The file must not change when a dependency only changes version (every automatic update would
+// then fail the CI), but it must change for what matters for licences.
+describe('renderNotices', () => {
+  const base = [
+    { name: 'alpha', version: '1.0.0', license: 'MIT' },
+    { name: 'beta', version: '2.3.4', license: 'ISC' },
+  ];
+
+  it('does not depend on the versions', () => {
+    const bumped = base.map((p) => ({ ...p, version: '9.9.9' }));
+    expect(renderNotices(bumped)).toBe(renderNotices(base));
+    expect(renderNotices(base)).not.toContain('1.0.0');
+  });
+
+  it('changes when a package appears or disappears', () => {
+    const more = [...base, { name: 'gamma', version: '1.0.0', license: 'MIT' }];
+    expect(renderNotices(more)).not.toBe(renderNotices(base));
+    expect(renderNotices(base.slice(1))).not.toBe(renderNotices(base));
+  });
+
+  it('changes when a licence changes', () => {
+    const relicensed = [{ ...base[0], license: 'GPL-3.0' }, base[1]];
+    expect(renderNotices(relicensed)).not.toBe(renderNotices(base));
+    expect(renderNotices(relicensed)).toContain('| alpha | GPL-3.0 |');
+  });
+
+  it('gives one row to a package present in two versions with the same licence', () => {
+    const twice = [...base, { name: 'alpha', version: '2.0.0', license: 'MIT' }];
+    expect(renderNotices(twice).match(/^\| alpha \| MIT \|$/gm)).toHaveLength(1);
+  });
+});
+
 describe('THIRD_PARTY_NOTICES.md', () => {
   const packages = collectProductionPackages(lock);
   const text = read(NOTICES_FILE);
@@ -53,7 +85,7 @@ describe('THIRD_PARTY_NOTICES.md', () => {
   });
 
   it('lists every production dependency and no test tool', () => {
-    for (const p of packages) expect(text).toContain(`| ${p.name} | ${p.version} |`);
+    for (const p of packages) expect(text).toContain(`| ${p.name} | ${p.license} |`);
     expect(text).not.toContain('| vitest |');
   });
 
