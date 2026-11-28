@@ -2,6 +2,7 @@ import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { spawn } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
+import http from 'node:http';
 import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
@@ -102,9 +103,13 @@ async function api(route, { method = 'GET', body, headers = {}, password = PASSW
 
 beforeAll(async () => {
   const tmp = await fs.mkdtemp(path.join(os.tmpdir(), 'sofacrew-smoke-'));
+  // The cache and the posters live inside a HIDDEN folder, as they do for someone who keeps
+  // them in `~/.cache/sofacrew`: Express 5 refuses to send a file by absolute path there
+  // (see server/sendFileAt.js), and every media test below would answer 404.
+  const hidden = path.join(tmp, '.state');
   dirs = {
-    tmp, media: path.join(tmp, 'media'), cache: path.join(tmp, 'cache'), data: path.join(tmp, 'data'),
-    posters: path.join(tmp, 'posters'),
+    tmp, media: path.join(tmp, 'media'), cache: path.join(hidden, 'cache'), data: path.join(tmp, 'data'),
+    posters: path.join(hidden, 'posters'),
   };
   await Promise.all(Object.values(dirs).slice(1).map((d) => fs.mkdir(d, { recursive: true })));
   // A poster placed by hand for the series "Moonfall" (a fake PNG: the magic bytes are
@@ -268,11 +273,62 @@ describe('API: rooms, tokens and media access', () => {
   });
 
   it('refuses to leave a media\'s folder through the path', async () => {
-    const res = await fetch(`${base}/media/${MEDIA_A}/..%2F..%2Fdata%2Frooms.json?token=${room.token}`);
-    expect([400, 403, 404]).toContain(res.status);
-    const dots = await fetch(`${base}/media/${MEDIA_A}/%2e%2e/%2e%2e/config/config.json?token=${room.token}`);
-    expect([400, 403, 404]).toContain(dots.status);
-    expect((await dots.text())).not.toContain('hostPassword');
+    // Files that really exist OUTSIDE the folder of MEDIA_A: without them a refusal and a
+    // plain "not found" look the same, and the test would pass with no guard at all.
+    const inCache = path.join(dirs.cache, 'canary-in-cache.txt');
+    const outsideCache = path.join(path.dirname(dirs.cache), 'canary-outside-cache.txt'); // two levels above MEDIA_A's folder
+    await fs.writeFile(inCache, 'CANARY-IN-CACHE');
+    await fs.writeFile(outsideCache, 'CANARY-OUTSIDE-CACHE');
+    // The path of the second file without its drive letter, as a URL path: reached from
+    // the media folder by an empty segment ("//"), it is an absolute path.
+    const absolute = path.relative(path.parse(outsideCache).root, outsideCache).split(path.sep).join('/');
+    // `fetch` would tidy ".." and "%2e%2e" away before sending: raw requests are needed.
+    const raw = (rawPath) => new Promise((resolve, reject) => {
+      http.get({ host: '127.0.0.1', port, path: `${rawPath}?token=${room.token}` }, (res) => {
+        let text = '';
+        res.on('data', (d) => { text += d; });
+        res.on('end', () => resolve({ status: res.statusCode, text }));
+      }).on('error', reject);
+    });
+    const attempts = [
+      `/media/${MEDIA_A}/../canary-in-cache.txt`,
+      `/media/${MEDIA_A}/../../canary-outside-cache.txt`,
+      `/media/${MEDIA_A}/..%2Fcanary-in-cache.txt`,
+      `/media/${MEDIA_A}/..%2f..%2fcanary-outside-cache.txt`,
+      `/media/${MEDIA_A}/%2e%2e/%2e%2e/canary-outside-cache.txt`,
+      `/media/${MEDIA_A}/%2e%2e%2fcanary-in-cache.txt`,
+      `/media/${MEDIA_A}/hls/../../canary-in-cache.txt`,
+      `/media/${MEDIA_A}/..%5Ccanary-in-cache.txt`,
+      `/media/${MEDIA_A}/${'..%2F'.repeat(8)}${absolute}`,
+      `/media/${MEDIA_A}//${absolute}`,
+      `/media/${MEDIA_A}/../${MEDIA_B}/hls/master.m3u8`, // another media's file: also out
+    ];
+    for (const attempt of attempts) {
+      const res = await raw(attempt);
+      expect([400, 403, 404], attempt).toContain(res.status);
+      expect(res.text, attempt).not.toContain('CANARY');
+      expect(res.text, attempt).not.toContain('#EXTM3U');
+    }
+    // The room's other media stays reachable the normal way (the refusals above are not
+    // a route that answers nothing).
+    expect((await raw(`/media/${MEDIA_B}/hls/master.m3u8`)).status).toBe(200);
+    // Nothing after the id: not a file, 404 (no directory listing, no crash).
+    expect((await raw(`/media/${MEDIA_A}/`)).status).toBe(404);
+    expect((await raw(`/media/${MEDIA_A}`)).status).toBe(404);
+  });
+
+  it('serves files whose names hold spaces, accents, "%" and "+" (decoded once, never twice)', async () => {
+    // Fonts shipped inside an episode often have such names; the router decodes each
+    // segment of the path, and a name must come out exactly as it was written on disk.
+    const fontDir = path.join(dirs.cache, MEDIA_A, 'fonts');
+    await fs.mkdir(fontDir, { recursive: true });
+    const names = ['Noto Sans é.ttf', '100%.ttf', 'a+b.ttf', '%41.ttf'];
+    for (const name of names) await fs.writeFile(path.join(fontDir, name), `FONT:${name}`);
+    for (const name of names) {
+      const res = await fetch(`${base}/media/${MEDIA_A}/fonts/${encodeURIComponent(name)}?token=${room.token}`);
+      expect(res.status, name).toBe(200);
+      expect(await res.text(), name).toBe(`FONT:${name}`);
+    }
   });
 
   it('posters: the series has its own, served with the room token and to nobody else', async () => {

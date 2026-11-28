@@ -34,11 +34,11 @@ Sofacrew is released under the MIT licence (see [LICENSE](LICENSE)). It relies o
 
 ## Production dependencies
 
-73 packages (direct and indirect). The exact versions are in `package-lock.json`.
+71 packages (direct and indirect). The exact versions are in `package-lock.json`.
 
-- 65 × MIT
+- 61 × MIT
+- 4 × ISC
 - 2 × OFL-1.1
-- 2 × ISC
 - 1 × Apache-2.0
 - 1 × LGPL-2.1-or-later AND (FTL OR GPL-2.0-or-later) AND MIT AND MIT-Modern-Variant AND ISC AND NTP AND Zlib AND BSL-1.0
 - 1 × BSD-3-Clause
@@ -49,7 +49,6 @@ Sofacrew is released under the MIT licence (see [LICENSE](LICENSE)). It relies o
 | @fontsource/ibm-plex-mono | OFL-1.1 |
 | @fontsource/ibm-plex-sans | OFL-1.1 |
 | accepts | MIT |
-| array-flatten | MIT |
 | body-parser | MIT |
 | bytes | MIT |
 | call-bind-apply-helpers | MIT |
@@ -60,7 +59,6 @@ Sofacrew is released under the MIT licence (see [LICENSE](LICENSE)). It relies o
 | cookie-signature | MIT |
 | debug | MIT |
 | depd | MIT |
-| destroy | MIT |
 | dunder-proto | MIT |
 | ee-first | MIT |
 | encodeurl | MIT |
@@ -84,26 +82,26 @@ Sofacrew is released under the MIT licence (see [LICENSE](LICENSE)). It relies o
 | iconv-lite | MIT |
 | inherits | ISC |
 | ipaddr.js | MIT |
+| is-promise | MIT |
 | jassub | LGPL-2.1-or-later AND (FTL OR GPL-2.0-or-later) AND MIT AND MIT-Modern-Variant AND ISC AND NTP AND Zlib AND BSL-1.0 |
 | math-intrinsics | MIT |
 | media-typer | MIT |
 | merge-descriptors | MIT |
-| methods | MIT |
-| mime | MIT |
 | mime-db | MIT |
 | mime-types | MIT |
 | ms | MIT |
 | negotiator | MIT |
 | object-inspect | MIT |
 | on-finished | MIT |
+| once | ISC |
 | parseurl | MIT |
 | path-to-regexp | MIT |
 | proxy-addr | MIT |
 | qs | BSD-3-Clause |
 | range-parser | MIT |
 | raw-body | MIT |
+| router | MIT |
 | rvfc-polyfill | GPL-3.0 |
-| safe-buffer | MIT |
 | safer-buffer | MIT |
 | send | MIT |
 | serve-static | MIT |
@@ -116,6 +114,6 @@ Sofacrew is released under the MIT licence (see [LICENSE](LICENSE)). It relies o
 | toidentifier | MIT |
 | type-is | MIT |
 | unpipe | MIT |
-| utils-merge | MIT |
 | vary | MIT |
+| wrappy | ISC |
 | ws | MIT |

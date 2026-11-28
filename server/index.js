@@ -7,6 +7,7 @@ import { WebSocketServer } from 'ws';
 
 import { config } from './config.js';
 import { assertSafeId, resolveWithin } from './paths.js';
+import { sendFileAt } from './sendFileAt.js';
 import { listReadyMedia, listAllMedia, getMediaManifest, deleteMedia } from './mediaLibrary.js';
 import { createTranscodeQueue } from './transcode/transcodeQueue.js';
 import { computeMediaId } from './transcode/transcodeJob.js';
@@ -57,9 +58,10 @@ const CONTENT_TYPES = {
   '.otf': 'font/otf',
 };
 
-// Async handlers reject a promise on error, and Express 4 does not catch it: without
-// this wrapper, an exception (e.g. a locked file on Windows) stops the whole server.
-// Checked: without it, exit code 1.
+// Every async route goes through this wrapper. Express 5 already hands a rejected promise
+// to the error handler (Express 4 did not: an exception such as a locked file on Windows
+// stopped the whole server), so the wrapper is now a plain safeguard: the rule stays
+// explicit and does not depend on the framework version.
 const asyncHandler = (handler) => (req, res, next) => {
   Promise.resolve(handler(req, res, next)).catch(next);
 };
@@ -678,19 +680,22 @@ app.get('/api/rooms/:roomId/avatar/:id', requireRoomToken, (req, res) => {
 });
 
 app.get('/room/:roomId', (_req, res) => {
-  res.sendFile(path.join(config.rootDir, 'client', 'room.html'));
+  sendFileAt(res, path.join(config.rootDir, 'client', 'room.html'));
 });
 
 // Serves a media's HLS segments, subtitles and fonts by id. Two checks on every
 // request: the path can never leave the cache folder of this id, and the supplied
 // token must match an active room for THIS specific media (no access to the file
 // without going through a room link).
-app.get('/media/:id/*', (req, res) => {
+app.get('/media/:id/*path', (req, res) => {
   let filePath;
   let id;
   try {
     id = assertSafeId(req.params.id, 'mediaId');
-    filePath = resolveWithin(path.join(config.cacheDir, id), req.params[0]);
+    // Express 5 hands a wildcard over as an array of decoded segments (an encoded "%2F"
+    // stays inside ONE segment). Joined back, it is the same string resolveWithin has
+    // always checked; anything that is not an array throws and is refused below.
+    filePath = resolveWithin(path.join(config.cacheDir, id), req.params.path.join('/'));
   } catch {
     return res.status(400).send('invalid path');
   }
@@ -705,7 +710,7 @@ app.get('/media/:id/*', (req, res) => {
   // a room (re-encoding or deleting a media used by a room is refused). One hour of cache
   // avoids a revalidation request per segment on every jump; "private" because the URL
   // carries the room token.
-  res.sendFile(filePath, { cacheControl: false, headers: { 'Cache-Control': 'private, max-age=3600' } }, (err) => {
+  sendFileAt(res, filePath, { cacheControl: false, headers: { 'Cache-Control': 'private, max-age=3600' } }, (err) => {
     if (err && !res.headersSent) res.status(404).send('file not found');
   });
 });
@@ -720,7 +725,7 @@ function sendPoster(res, hash) {
   if (!poster) return res.status(404).send('poster not found');
   res.type(poster.contentType);
   // "private": a room's URL carries its token.
-  res.sendFile(poster.file, { cacheControl: false, headers: { 'Cache-Control': 'private, max-age=3600' } }, (err) => {
+  sendFileAt(res, poster.file, { cacheControl: false, headers: { 'Cache-Control': 'private, max-age=3600' } }, (err) => {
     if (err && !res.headersSent) res.status(404).send('poster not found');
   });
 }
