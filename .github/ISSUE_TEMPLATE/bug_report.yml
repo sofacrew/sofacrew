@@ -1,0 +1,77 @@
+name: Bug report
+description: Something does not work the way it should
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report this. Sofacrew is maintained when time allows, so a complete report is the best way to get it fixed.
+
+        **Never paste your host password, a room link (it carries a token), or a config file that contains a password.**
+        Trouble reaching your friends over the internet? Read `docs/hosting.md` first.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did you do, and what did you see instead of what you expected?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Drop a file in media/
+        2. Press Encode
+        3. ...
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: How do you run Sofacrew?
+      options:
+        - Docker Compose
+        - Docker (docker run)
+        - Node.js on Linux
+        - Node.js on Windows
+        - Node.js on macOS
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Output of the doctor
+      description: |
+        Run `npm run doctor` (with Docker: `docker compose exec sofacrew node tools/doctor.js`) and paste everything it prints. It contains no password or token, and it answers most setup questions.
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Sofacrew version
+      description: The `version` in package.json, or the commit you run.
+    validations:
+      required: true
+  - type: input
+    id: viewer
+    attributes:
+      label: Browser and device of the viewer (if it is about playback)
+      placeholder: Firefox 140 on Android 15
+  - type: textarea
+    id: logs
+    attributes:
+      label: Server log lines around the problem
+      description: Remove anything personal first. Sofacrew never writes the password or tokens to its log.
+      render: text
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before sending
+      options:
+        - label: I searched the existing issues.
+          required: true
+        - label: I removed passwords, tokens and room links from everything I pasted.
+          required: true

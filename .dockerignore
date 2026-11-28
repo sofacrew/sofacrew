@@ -1,0 +1,27 @@
+# Keep the build context small and free of anything personal.
+node_modules
+npm-debug.log*
+.git
+.gitignore
+.github
+.claude
+CLAUDE.md
+Tests
+docs
+media
+cache
+data
+posters
+test
+config/config.json
+.env
+.env.*
+!.env.example
+*.log
+caddy
+caddy_data
+caddy_config
+Dockerfile
+.dockerignore
+compose.yaml
+README*.md

@@ -1,0 +1,1421 @@
+/* =========================================================================
+   Sofacrew - visual identity
+   "Professional density" direction (Linear/Raycast), IBM Plex, ink/copper palette.
+   Hard rule: no card with a coloured border (too recognisable a pattern).
+   Statuses go through a coloured dot + mono text, never through a banner.
+   ========================================================================= */
+
+:root {
+  color-scheme: dark;
+
+  --ink-950: #08090c;
+  --ink-900: #0c0e12;
+  --ink-850: #111318;
+  --ink-800: #15181e;
+  --ink-750: #191d24;
+  --ink-700: #1e232b;
+  --ink-600: #272d37;
+  --ink-500: #353d4a;
+
+  --txt-hi: #e9ebef;
+  --txt-mid: #99a2b0;
+  --txt-low: #667084;
+
+  --copper: #e08348;
+  --copper-hi: #f0975e;
+  --copper-dim: rgba(224, 131, 72, 0.12);
+  --copper-line: rgba(224, 131, 72, 0.35);
+
+  --violet: #b69be8;
+  --violet-hi: #c8b2f0;
+
+  --ok: #4ade80;
+  --warn: #fbbf24;
+  --err: #f87171;
+
+  --sans: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Code', monospace;
+
+  --r-sm: 4px;
+  --r-md: 6px;
+  --r-lg: 10px;
+
+  --sidebar-w: 216px;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html, body { height: 100%; }
+
+body {
+  margin: 0;
+  background: var(--ink-900);
+  color: var(--txt-hi);
+  font-family: var(--sans);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection { background: var(--copper-line); }
+
+/* --------------------------------------------------------------- primitives */
+
+.mono { font-family: var(--mono); }
+
+.micro {
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--txt-low);
+}
+
+button, select, input {
+  font-family: inherit;
+  font-size: 13px;
+  color: var(--txt-hi);
+  background: var(--ink-750);
+  border: 1px solid var(--ink-600);
+  border-radius: var(--r-md);
+  padding: 7px 11px;
+  transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+
+button { cursor: pointer; }
+button:hover { background: var(--ink-700); border-color: var(--ink-500); }
+button:active { transform: translateY(0.5px); }
+
+button:focus-visible, select:focus-visible, input:focus-visible {
+  outline: none;
+  border-color: var(--copper-line);
+  box-shadow: 0 0 0 3px var(--copper-dim);
+}
+
+button.primary {
+  background: var(--copper);
+  border-color: var(--copper);
+  color: #1b0f06;
+  font-weight: 600;
+}
+button.primary:hover { background: var(--copper-hi); border-color: var(--copper-hi); }
+
+/* Playlist button (violet): copper stays reserved for the main action of each
+   screen, violet marks this separate mode. */
+button.violet {
+  background: var(--violet);
+  border-color: var(--violet);
+  color: #1a1030;
+  font-weight: 600;
+}
+button.violet:hover { background: var(--violet-hi); border-color: var(--violet-hi); }
+
+button.ghost { background: transparent; border-color: transparent; color: var(--txt-mid); }
+button.ghost:hover { background: var(--ink-750); color: var(--txt-hi); }
+
+button.danger:hover { border-color: var(--err); color: var(--err); background: rgba(248, 113, 113, 0.08); }
+
+input { background: var(--ink-850); }
+input::placeholder { color: var(--txt-low); }
+
+/* Status dot: replaces any banner/coloured border. */
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex: none;
+  display: inline-block;
+  background: var(--txt-low);
+}
+.dot.ok { background: var(--ok); box-shadow: 0 0 8px rgba(74, 222, 128, 0.5); }
+.dot.warn { background: var(--warn); box-shadow: 0 0 8px rgba(251, 191, 36, 0.45); }
+.dot.err { background: var(--err); }
+.dot.new { background: var(--copper); box-shadow: 0 0 8px rgba(224, 131, 72, 0.5); }
+.dot.pulse { animation: pulse 1.6s ease-in-out infinite; }
+
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+.tag {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  color: var(--txt-mid);
+  background: var(--ink-750);
+  border: 1px solid var(--ink-600);
+  border-radius: var(--r-sm);
+  padding: 2px 6px;
+  white-space: nowrap;
+}
+.tag.accent { color: var(--copper); border-color: var(--copper-line); background: var(--copper-dim); }
+
+/* ============================================================ ADMIN (local) */
+
+.app {
+  display: grid;
+  grid-template-columns: var(--sidebar-w) 1fr;
+  min-height: 100vh;
+}
+
+.sidebar {
+  background: var(--ink-950);
+  border-right: 1px solid var(--ink-700);
+  display: flex;
+  flex-direction: column;
+  padding: 18px 12px 12px;
+  gap: 24px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 8px;
+}
+
+.brand-mark {
+  width: 22px;
+  height: 22px;
+  border-radius: var(--r-sm);
+  background: var(--copper);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.brand-mark::after {
+  content: '';
+  width: 0;
+  height: 0;
+  border-left: 7px solid #1b0f06;
+  border-top: 4.5px solid transparent;
+  border-bottom: 4.5px solid transparent;
+  margin-left: 2px;
+}
+
+.brand-name {
+  font-family: var(--mono);
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 0.12em;
+}
+
+.nav { display: flex; flex-direction: column; gap: 2px; }
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  background: transparent;
+  border: none;
+  border-radius: var(--r-md);
+  padding: 7px 9px;
+  color: var(--txt-mid);
+  font-size: 13px;
+  text-align: left;
+}
+.nav-item:hover { background: var(--ink-850); color: var(--txt-hi); }
+.nav-item.active { background: var(--ink-800); color: var(--txt-hi); box-shadow: inset 0 0 0 1px var(--ink-700); }
+.nav-item .count { font-family: var(--mono); font-size: 11px; color: var(--txt-low); }
+.nav-item.active .count { color: var(--copper); }
+
+.sidebar-foot { margin-top: auto; display: flex; flex-direction: column; gap: 8px; padding: 0 8px; }
+.sidebar-stat { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.sidebar-stat .v { font-family: var(--mono); font-size: 11px; color: var(--txt-mid); }
+
+.main { min-width: 0; display: flex; flex-direction: column; }
+
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--ink-700);
+  background: var(--ink-900);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.topbar h1 { font-size: 15px; font-weight: 600; margin: 0; }
+.topbar .spacer { flex: 1; }
+
+.content { padding: 20px 24px 56px; }
+
+/* Flat rows rather than cards: density and readability. */
+.rows { border: 1px solid var(--ink-700); border-radius: var(--r-lg); overflow: hidden; background: var(--ink-850); }
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--ink-800);
+}
+.row:last-child { border-bottom: none; }
+.row:hover { background: var(--ink-800); }
+
+.row-head {
+  padding: 9px 16px;
+  background: var(--ink-900);
+  border-bottom: 1px solid var(--ink-700);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Dialog for choosing a room's episodes. */
+.dialog {
+  width: min(560px, calc(100vw - 32px));
+  max-height: calc(100vh - 64px);
+  padding: 20px 22px;
+  background: var(--ink-850);
+  color: var(--txt-hi);
+  border: 1px solid var(--ink-600);
+  border-radius: var(--r-lg);
+}
+.dialog::backdrop { background: rgba(0, 0, 0, 0.6); }
+.dialog h2 { margin: 0 0 4px; font-size: 16px; font-weight: 500; }
+.dialog-sub { margin: 0 0 12px; font-size: 12px; color: var(--txt-low); }
+.dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+
+/* Rooms tab: who is in the room, and what to kick them with. */
+.room-viewers { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.room-viewers:empty { display: none; }
+.room-viewer {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 4px 3px 4px;
+  font-size: 12px;
+  color: var(--txt-hi);
+  background: var(--ink-850);
+  border: 1px solid var(--ink-700);
+  border-radius: 999px;
+}
+.room-viewer-name { max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.room-kick { padding: 2px 9px; font-size: 11px; border-radius: 999px; }
+.room-kick:hover { color: var(--err); background: rgba(248, 113, 113, 0.08); }
+
+/* Playlist mode: ready episodes on the left, the room order on the right. */
+.dialog-wide { width: min(1000px, calc(100vw - 32px)); }
+.pl-quick { display: flex; gap: 8px; margin-bottom: 12px; }
+.pl-panes { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 14px; }
+.pl-pane { min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.pl-pane-head { color: var(--txt-low); display: flex; align-items: baseline; gap: 10px; }
+.pl-summary { color: var(--violet); letter-spacing: 0; text-transform: none; }
+.pl-library, .pl-order {
+  height: min(52vh, 460px);
+  overflow-y: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--ink-700);
+  border-radius: var(--r-md);
+  background: var(--ink-900);
+}
+.pl-group-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  background: var(--ink-800);
+  border-bottom: 1px solid var(--ink-700);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.pl-group-head .group-poster { width: 22px; height: 32px; margin: 0; }
+.pl-group-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pl-count { margin-left: auto; font-size: 11px; font-weight: 400; color: var(--txt-low); white-space: nowrap; }
+.pl-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px 8px 22px;
+  border-bottom: 1px solid var(--ink-800);
+  font-size: 13px;
+  cursor: pointer;
+}
+.pl-item:hover { background: var(--ink-800); }
+.pl-item.seen { color: var(--txt-low); }
+/* Add mode: an episode the room already has is no longer selectable. */
+.pl-item.in-room { color: var(--txt-low); opacity: 0.55; cursor: default; }
+.pl-item.in-room:hover { background: transparent; }
+.pl-position { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin: 12px 0 0; padding: 0; border: 0; font-size: 13px; }
+.pl-position legend { float: left; margin: 0 6px 0 0; padding: 0; }
+.pl-position label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.pl-position input { accent-color: var(--violet); }
+.pl-item .name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+.pl-group input[type="checkbox"], .pl-item input[type="checkbox"] { accent-color: var(--violet); flex: none; }
+.pl-order-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px 6px 12px;
+  border-bottom: 1px solid var(--ink-800);
+  font-size: 13px;
+}
+.pl-rank { width: 20px; flex: none; color: var(--violet); font-size: 12px; }
+.pl-order-name { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pl-dur { flex: none; font-size: 11px; color: var(--txt-low); }
+.pl-btn { padding: 3px 8px; font-size: 12px; line-height: 1.2; }
+.pl-btn:disabled { opacity: 0.3; cursor: default; }
+.pl-empty { padding: 18px 14px; font-size: 12px; color: var(--txt-low); list-style: none; }
+
+/* Library arranged by series. States go through a coloured dot and mono text
+   (new = copper dot + tag), never through a coloured banner; an already watched
+   episode is simply dimmed, it stays usable. */
+.group-head {
+  padding: 10px 16px;
+  background: var(--ink-900);
+  border-bottom: 1px solid var(--ink-700);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  user-select: none;
+}
+.group + .group .group-head { border-top: 1px solid var(--ink-700); }
+.group-head:hover { background: var(--ink-850); }
+.group-head .spacer { flex: 1; }
+.group-head .chev { color: var(--txt-low); font-size: 12px; width: 12px; transition: transform 120ms ease; }
+.group.collapsed .chev { transform: rotate(-90deg); }
+.group.collapsed .group-head { border-bottom: none; }
+.group-title { font-size: 14px; font-weight: 500; }
+.group-summary { font-size: 11px; color: var(--txt-low); }
+.group.all-watched .group-head { opacity: 0.55; }
+.row.watched { opacity: 0.5; transition: opacity 120ms ease; }
+.row.watched:hover { opacity: 0.9; }
+.row-meta .resume { color: var(--copper); }
+.ep-label { font-family: var(--mono); font-size: 11px; font-weight: 400; color: var(--txt-low); flex: none; }
+/* The title is truncated, never the labels (NEW, watched) that follow it. */
+.row-title .title-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.row-title .tag { flex: none; }
+
+.row-main { min-width: 0; flex: 1; }
+.row-title {
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.row-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 5px;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--txt-low);
+}
+.row-meta .sep { opacity: 0.4; }
+.row-actions { display: flex; gap: 6px; flex: none; }
+
+/* Filter bar */
+.filterbar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 0 2px 14px;
+}
+
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  color: var(--txt-mid);
+  cursor: pointer;
+  user-select: none;
+  padding: 5px 10px 5px 8px;
+  border: 1px solid var(--ink-600);
+  border-radius: var(--r-md);
+  background: var(--ink-850);
+}
+.check:hover { border-color: var(--ink-500); color: var(--txt-hi); }
+.check:has(input:checked) { color: var(--txt-hi); }
+
+.check input {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--ink-500);
+  border-radius: 3px;
+  background: var(--ink-900);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.check input:checked { background: var(--copper); border-color: var(--copper); }
+.check input:checked::after {
+  content: '';
+  width: 8px;
+  height: 4px;
+  border-left: 2px solid #1b0f06;
+  border-bottom: 2px solid #1b0f06;
+  transform: rotate(-45deg) translate(0.5px, -1px);
+}
+.check .count { font-family: var(--mono); font-size: 11px; color: var(--txt-low); }
+.filterbar .spacer { flex: 1; }
+
+/* Encoding progress bar, with the percentage + estimate next to it - the bar is
+   3px high, no room for text inside. */
+.progress-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+  max-width: 420px;
+}
+.progress {
+  position: relative;
+  flex: 1;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--ink-700);
+  overflow: hidden;
+  max-width: 340px;
+}
+.progress span { position: absolute; inset: 0 auto 0 0; background: var(--copper); transition: width 400ms linear; }
+.progress-pct { flex: none; font-size: 11px; color: var(--txt-low); white-space: nowrap; }
+
+.queue-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border: 1px solid var(--ink-700);
+  border-radius: var(--r-lg);
+  background: var(--ink-850);
+  margin-bottom: 14px;
+  font-size: 13px;
+  color: var(--txt-mid);
+}
+.queue-banner .mono { color: var(--txt-hi); }
+.queue-banner .spacer { flex: 1; }
+.queue-banner button { flex: none; white-space: nowrap; }
+
+.empty {
+  padding: 44px 20px;
+  text-align: center;
+  color: var(--txt-low);
+  border: 1px dashed var(--ink-600);
+  border-radius: var(--r-lg);
+  font-size: 13px;
+}
+.empty strong { display: block; color: var(--txt-mid); font-weight: 500; margin-bottom: 4px; }
+
+.error-text { color: var(--err); font-size: 13px; }
+
+/* Host login screen */
+.gate { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+.gate-card {
+  width: 100%;
+  max-width: 340px;
+  background: var(--ink-850);
+  border: 1px solid var(--ink-700);
+  border-radius: var(--r-lg);
+  padding: 26px 24px;
+}
+.gate-card .brand { padding: 0; margin-bottom: 18px; }
+.gate-card p { color: var(--txt-mid); font-size: 13px; margin: 0 0 16px; }
+.gate-form { display: flex; flex-direction: column; gap: 10px; }
+.gate-form input { padding: 9px 12px; }
+
+/* Generated room link banner */
+.link-out {
+  margin-top: 16px;
+  border: 1px solid var(--ink-700);
+  background: var(--ink-850);
+  border-radius: var(--r-lg);
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.link-out code {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--copper);
+  word-break: break-all;
+  flex: 1;
+  min-width: 220px;
+}
+
+.toast {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--ink-700);
+  border: 1px solid var(--ink-500);
+  color: var(--txt-hi);
+  font-size: 13px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  z-index: 100;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+}
+
+/* ================================================================= PLAYER */
+
+body.player { background: var(--ink-950); }
+
+.stage {
+  /* Real ratio of the source, set by the JS on `loadedmetadata`. Declared here and
+     not on .frame so that the inline value set on .stage wins: a custom property
+     declared on the element itself overrides the inherited value. */
+  --ar: 1.7778;
+  /* *Defined* height, not a mere min-height: without it the height of .viewport
+     stays undefined when the browser resolves the container units, `100cqh` falls to
+     0 and the frame shrinks to its min-width. Checked in the browser, this is not a
+     theoretical precaution. */
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.player-topbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--ink-800);
+}
+/* Title: the series and the episode first, the release name small underneath. */
+.player-topbar .title {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.player-topbar .title .t-line {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+.player-topbar .title .t-main {
+  font-size: 15px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.player-topbar .title .t-code {
+  flex: none;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--copper);
+}
+.player-topbar .title .t-release {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--txt-low);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.player-topbar .spacer { flex: 1; }
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--txt-mid);
+  border: 1px solid var(--ink-700);
+  background: var(--ink-850);
+  border-radius: 999px;
+  padding: 4px 10px;
+  white-space: nowrap;
+}
+
+/* Series posters: top of the player page, series header of the console, "Playlist"
+   dialog. */
+.t-poster, .group-poster {
+  flex: none;
+  object-fit: cover;
+  background: var(--ink-800);
+  border: 1px solid var(--ink-700);
+}
+.t-poster { width: 28px; height: 40px; border-radius: 4px; }
+.group-poster { width: 28px; height: 40px; border-radius: 4px; margin-right: 2px; }
+
+/* Profile badge: ink disc, border in the chosen colour, icon or two letters in the
+   centre. --ring is set by the script, --eye (eyes and hollows of the icons) is the
+   colour of the disc. */
+.avatar {
+  --eye: var(--ink-850);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  box-sizing: border-box;
+  border-radius: 50%;
+  border: 2px solid var(--ring, var(--txt-low));
+  background: var(--ink-850);
+  color: var(--ring, var(--txt-low));
+  overflow: hidden;
+}
+.avatar-img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.avatar-letters {
+  font-family: var(--sans);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  line-height: 1;
+}
+.avatar-stack { display: inline-flex; align-items: center; }
+.avatar-stack .avatar { --eye: var(--ink-850); border-width: 1.5px; }
+.avatar-stack .avatar + .avatar { margin-left: -7px; }
+.avatar-stack .stack-more {
+  margin-left: 6px;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--txt-mid);
+}
+
+.profile-pill { cursor: pointer; padding: 3px 12px 3px 4px; color: var(--txt-hi); font-family: var(--sans); font-size: 13px; }
+.profile-pill:hover { border-color: var(--ink-500); }
+.profile-pill[aria-expanded="true"] { border-color: var(--copper-line); }
+.profile-name { max-width: 140px; overflow: hidden; text-overflow: ellipsis; }
+.viewers-pill { padding: 3px 12px 3px 6px; }
+
+.profile-wrap { position: relative; }
+.profile-pop {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 330px;
+  z-index: 60;
+  padding: 14px;
+  background: var(--ink-850);
+  border: 1px solid var(--ink-700);
+  border-radius: var(--r-lg);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.6);
+}
+.pp-top { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.pp-top input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 10px;
+  font: inherit;
+  font-size: 14px;
+  color: var(--txt-hi);
+  background: var(--ink-900);
+  border: 1px solid var(--ink-700);
+  border-radius: var(--r-md);
+  outline: none;
+}
+.pp-top input:focus { border-color: var(--copper-line); }
+.pp-head { color: var(--txt-low); margin: 0 0 8px; }
+.pp-colors { display: flex; align-items: center; gap: 7px; margin-bottom: 14px; flex-wrap: wrap; }
+.pp-swatch {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.pp-swatch.selected { box-shadow: 0 0 0 2px var(--ink-850), 0 0 0 4px var(--txt-hi); }
+.pp-auto, .pp-tab {
+  padding: 4px 11px;
+  font: inherit;
+  font-size: 12px;
+  color: var(--txt-mid);
+  background: var(--ink-800);
+  border: 1px solid var(--ink-700);
+  border-radius: 999px;
+  cursor: pointer;
+}
+.pp-auto.selected, .pp-tab.selected { color: var(--copper); border-color: var(--copper); background: var(--copper-dim); }
+.pp-tabs { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+/* A category can hold about fifty icons: the grid scrolls instead of lengthening the
+   window. */
+.pp-icons {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+  max-height: 232px;
+  overflow-y: auto;
+  padding-right: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ink-500) transparent;
+}
+.pp-icon {
+  --eye: var(--ink-800);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  padding: 0;
+  color: var(--txt-hi);
+  background: var(--ink-800);
+  border: 1px solid var(--ink-700);
+  border-radius: 8px;
+  cursor: pointer;
+}
+.pp-icon:hover { border-color: var(--ink-500); }
+.pp-icon.selected { --eye: var(--ink-700); background: var(--ink-700); border-color: var(--copper); }
+/* "My image" tab. */
+.pp-image { display: flex; flex-direction: column; gap: 10px; }
+.pp-btn {
+  padding: 8px 14px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--txt-hi);
+  background: var(--ink-700);
+  border: 1px solid var(--ink-500);
+  border-radius: var(--r-md);
+  cursor: pointer;
+}
+.pp-btn:hover:not(:disabled) { border-color: var(--txt-low); }
+.pp-btn:disabled { opacity: 0.55; cursor: default; }
+.pp-choose { padding: 18px 14px; background: var(--ink-800); border-style: dashed; color: var(--txt-mid); }
+.pp-ghost { background: transparent; }
+.pp-image-current { display: flex; align-items: center; gap: 14px; }
+.pp-image-actions { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.pp-hint { margin: 0; font-size: 12px; line-height: 1.5; color: var(--txt-low); }
+.pp-error { margin: 0; font-size: 12px; color: var(--err); }
+.pp-letters { grid-column: span 6; gap: 12px; justify-content: flex-start; padding: 0 14px; }
+.pp-letters-text { font-weight: 500; font-size: 15px; }
+.pp-letters-hint { font-size: 12px; color: var(--txt-mid); }
+
+/* Viewers in the panel: badge and name. */
+.viewer-row { display: flex; align-items: center; gap: 9px; padding: 4px 0; font-size: 13px; color: var(--txt-hi); }
+.viewer-row .viewer-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.log-who { font-weight: 500; }
+
+/* Framing area. `container-type: size` expresses the player width both as a % of the
+   available width (cqw) AND as a % of the available height (cqh): this is what lets it
+   never overflow vertically without hard-coding a chrome height (a constant of that
+   kind is exactly what had ended up producing black bars). */
+.viewport {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  container-type: size;
+}
+
+/* The frame follows the real ratio of the film (16:9, 4:3, 2.39:1) instead of
+   forcing a 16:9 that would add bars to everything that is not. */
+/* Player and, on the right, the room panel (log, viewers). The panel only appears
+   outside full frame and on a wide enough screen: otherwise the player keeps all the
+   space, as before. */
+.layout {
+  display: grid;
+  grid-template-columns: auto;
+  gap: 16px;
+  align-items: stretch;
+  justify-content: center;
+}
+
+.frame {
+  --frame-w: 70cqw;
+  --banner-h: 0px;
+  --reserve: 0px; /* width reserved for the panel when it is shown */
+  width: 100%; /* fallback if container units are not supported */
+  width: min(var(--frame-w), calc((100cqh - var(--banner-h)) * var(--ar)), calc(100cqw - var(--reserve)));
+  min-width: 260px;
+  display: flex;
+  flex-direction: column;
+}
+
+.stage[data-size="cozy"] .frame { --frame-w: 40cqw; --banner-h: 116px; }
+.stage[data-size="large"] .frame { --frame-w: 70cqw; --banner-h: 48px; }
+.stage[data-size="fill"] .frame { --frame-w: 100cqw; }
+
+/* Room panel: its height is the player's (the content is absolutely positioned, so it
+   never pushes the height of the row). */
+.room-panel { display: none; position: relative; width: 300px; }
+.panel-inner {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--ink-850);
+  border: 1px solid var(--ink-700);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+}
+.panel-head { padding: 10px 12px 6px; color: var(--txt-low); }
+.panel-viewers {
+  padding: 0 12px 8px;
+  max-height: 36%;
+  overflow-y: auto;
+  border-bottom: 1px solid var(--ink-800);
+}
+.panel-log {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 12px 10px;
+  font-family: var(--sans);
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--txt-mid);
+}
+/* List of a room's episodes (only visible when it has several). */
+.panel-episodes {
+  max-height: 34%;
+  overflow-y: auto;
+  padding: 0 6px 8px;
+  border-bottom: 1px solid var(--ink-800);
+}
+.episode-item {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 6px;
+  background: transparent;
+  border: none;
+  border-radius: var(--r-sm);
+  color: var(--txt-mid);
+  text-align: left;
+  font-size: 12px;
+  cursor: pointer;
+}
+.episode-item:hover { background: var(--ink-800); color: var(--txt-hi); }
+.episode-item .ep-code { font-family: var(--mono); font-size: 11px; color: var(--txt-low); flex: none; }
+.episode-item .ep-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.episode-item.current { color: var(--copper); cursor: default; }
+.episode-item.current .ep-code { color: var(--copper); }
+
+/* Countdown before the next episode, in the centre of the picture. */
+.next-overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.6);
+  z-index: 12;
+}
+.next-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 22px 28px;
+  max-width: 80%;
+  text-align: center;
+  background: rgba(12, 14, 18, 0.94);
+  border: 1px solid var(--ink-600);
+  border-radius: var(--r-lg);
+}
+.next-title { font-size: 16px; font-weight: 500; overflow-wrap: anywhere; }
+.next-count { font-size: 13px; color: var(--txt-mid); }
+.next-actions { display: flex; gap: 10px; margin-top: 4px; }
+.next-actions button {
+  padding: 9px 16px;
+  font-size: 14px;
+  color: var(--txt-hi);
+  background: var(--ink-700);
+  border: 1px solid var(--ink-500);
+  border-radius: var(--r-md);
+  cursor: pointer;
+}
+.next-actions button.primary { background: var(--copper); border-color: var(--copper); color: #1b0f06; font-weight: 500; }
+
+.log-line { padding: 3px 0; overflow-wrap: anywhere; }
+.log-time { font-family: var(--mono); font-size: 11px; color: var(--txt-low); margin-right: 8px; }
+.panel-log:empty::before { content: 'Rien pour le moment.'; color: var(--txt-low); }
+
+@container (min-width: 940px) {
+  .stage:not([data-size="fill"]) .room-panel { display: block; }
+  .stage:not([data-size="fill"]) .layout { grid-template-columns: auto 300px; }
+  .stage:not([data-size="fill"]) .frame { --reserve: 316px; }
+}
+
+
+.screen {
+  position: relative;
+  width: 100%;
+  aspect-ratio: var(--ar);
+  background: #000;
+  overflow: hidden;
+  border-radius: var(--r-lg);
+  box-shadow: 0 22px 64px rgba(0, 0, 0, 0.55);
+}
+
+/* In fullscreen the UA imposes the size of the element: the ratio has nothing left to
+   constrain, and the screen may not have the film's ratio. */
+.screen:fullscreen {
+  aspect-ratio: auto;
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+video {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+  background: #000;
+}
+
+/* JASSUB inserts its container right after the <video> and settles for a
+   `position: relative`. It then computes the canvas position assuming this container
+   is horizontally aligned with the video (it only compensates for the vertical gap,
+   see `resize()` in jassub.umd.js). Left as it is in a flex or grid parent, the
+   container is laid out as a full element and ends up beside the picture: the
+   subtitles were rendered outside the frame, so invisible. We force it into a layer
+   exactly superimposed on the video. */
+.screen > .JASSUB {
+  position: absolute !important;
+  inset: 0;
+  pointer-events: none; /* otherwise it swallows the play/pause click on the picture */
+}
+
+/* Custom control bar: the native controls broke the visual identity. */
+.controls {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 40px 16px 12px;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.6) 55%, transparent 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  opacity: 1;
+  transition: opacity 260ms ease;
+  /* Must stay above the central play button, which covers the whole screen when the
+     video is paused - otherwise it swallows the clicks on the bar. */
+  z-index: 10;
+}
+.screen.idle .controls { opacity: 0; pointer-events: none; }
+.screen.idle { cursor: none; }
+
+.scrub {
+  position: relative;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  touch-action: none;
+}
+.scrub-track {
+  position: relative;
+  height: 3px;
+  width: 100%;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  overflow: hidden;
+  transition: height 120ms ease;
+}
+.scrub:hover .scrub-track { height: 5px; }
+.scrub-buffer { position: absolute; inset: 0 auto 0 0; background: rgba(255, 255, 255, 0.22); width: 0; }
+.scrub-fill { position: absolute; inset: 0 auto 0 0; background: var(--copper); width: 0; }
+.scrub-knob {
+  position: absolute;
+  top: 50%;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--copper);
+  transform: translate(-50%, -50%) scale(0);
+  transition: transform 120ms ease;
+  pointer-events: none;
+}
+.scrub:hover .scrub-knob, .scrub.dragging .scrub-knob { transform: translate(-50%, -50%) scale(1); }
+
+/* Chapter marks: a dark cut at each chapter start, like on YouTube. Inside the track
+   (which hides what overflows), never on the pointer. */
+.scrub-chapters { position: absolute; inset: 0; pointer-events: none; }
+.scrub-chapters i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: rgba(8, 9, 12, 0.9);
+}
+
+/* Hover marks: a line on the bar at the pointed spot, and above it a bubble (preview
+   image + time). None of this receives the pointer: the bar keeps control of clicks
+   and drags. */
+.scrub-tick {
+  position: absolute;
+  top: 50%;
+  width: 2px;
+  height: 11px;
+  border-radius: 1px;
+  background: var(--txt-hi);
+  transform: translate(-50%, -50%);
+  opacity: 0;
+  pointer-events: none;
+}
+.scrub.previewing .scrub-tick { opacity: 0.85; }
+
+.scrub-preview {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+}
+.scrub-thumb {
+  border-radius: var(--r-md);
+  border: 1px solid var(--ink-500);
+  background-color: #000;
+  background-repeat: no-repeat;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+}
+.scrub-time {
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1;
+  color: var(--txt-hi);
+  background: rgba(8, 9, 12, 0.92);
+  border: 1px solid var(--ink-600);
+  border-radius: var(--r-sm);
+  padding: 4px 7px;
+  white-space: nowrap;
+}
+
+.ctl-row { display: flex; align-items: center; gap: 6px; }
+
+.ctl {
+  background: transparent;
+  border: none;
+  color: var(--txt-hi);
+  padding: 7px;
+  border-radius: var(--r-md);
+  display: grid;
+  place-items: center;
+  line-height: 0;
+}
+.ctl:hover { background: rgba(255, 255, 255, 0.12); }
+.ctl svg { width: 19px; height: 19px; fill: currentColor; }
+.ctl.big svg { width: 25px; height: 25px; }
+
+.time {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--txt-mid);
+  white-space: nowrap;
+  padding: 0 6px;
+}
+.time .cur { color: var(--txt-hi); }
+
+.ctl-row .spacer { flex: 1; }
+
+.volume { display: flex; align-items: center; gap: 6px; }
+.volume input[type=range] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 76px;
+  height: 3px;
+  border: none;
+  padding: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.2);
+}
+.volume input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--txt-hi);
+  cursor: pointer;
+}
+
+/* Settings popover (audio tracks / subtitles) */
+.settings-wrap { position: relative; }
+
+.popover {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 10px);
+  width: 252px;
+  max-height: 320px;
+  overflow-y: auto;
+  background: var(--ink-850);
+  border: 1px solid var(--ink-600);
+  border-radius: var(--r-lg);
+  box-shadow: 0 16px 44px rgba(0, 0, 0, 0.6);
+  padding: 8px;
+  z-index: 30;
+}
+.popover-group + .popover-group { margin-top: 6px; border-top: 1px solid var(--ink-700); padding-top: 6px; }
+.popover-title { padding: 6px 8px 4px; }
+
+.opt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  background: transparent;
+  border: none;
+  border-radius: var(--r-md);
+  padding: 7px 8px;
+  color: var(--txt-mid);
+  font-size: 13px;
+  text-align: left;
+}
+.opt:hover { background: var(--ink-750); color: var(--txt-hi); }
+.opt.selected { color: var(--copper); }
+.opt .check { width: 13px; flex: none; opacity: 0; }
+.opt.selected .check { opacity: 1; }
+.opt .label { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.center-play {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.45);
+  border: none;
+  cursor: pointer;
+  z-index: 5;
+}
+.center-play span {
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background: var(--copper);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 10px 40px rgba(224, 131, 72, 0.35);
+}
+.center-play svg { width: 30px; height: 30px; fill: #1b0f06; margin-left: 4px; }
+
+/* Loading badge: in the centre of the picture, under the controls, never intercepting
+   a click (a click on the picture stays play/pause). */
+.buffering {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  pointer-events: none;
+  z-index: 4;
+}
+.spinner {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, 0.18);
+  border-top-color: var(--copper);
+  animation: spin 0.9s linear infinite;
+}
+.buffering-note {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--txt-hi);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8);
+}
+.buffering-note:empty { display: none; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Feedback of a keyboard shortcut (volume, jump, subtitles): a badge in the centre of
+   the picture that fades by itself, never intercepting a click. */
+.hud {
+  position: absolute;
+  top: 14%;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 80%;
+  padding: 8px 16px;
+  font-family: var(--mono);
+  font-size: clamp(14px, 1.3vw, 18px);
+  color: var(--txt-hi);
+  background: rgba(8, 9, 12, 0.82);
+  border-radius: var(--r-lg);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s;
+  z-index: 6;
+}
+.hud.show { opacity: 1; }
+
+/* Skip button (intro): visible even when the controls hide. */
+.skip-btn {
+  position: absolute;
+  right: 24px;
+  bottom: 96px;
+  z-index: 11;
+  padding: 14px 30px;
+  font-size: clamp(16px, 1.5vw, 20px);
+  font-weight: 500;
+  color: var(--txt-hi);
+  background: rgba(8, 9, 12, 0.88);
+  border: 1.5px solid var(--txt-low);
+  border-radius: var(--r-lg);
+  cursor: pointer;
+}
+.skip-btn:hover { background: var(--ink-700); border-color: var(--txt-hi); }
+
+/* Banner under the player, absent only in full frame (fill): takes the room left free
+   instead of leaving it as a flat black area. Discreet in large, more assertive in
+   cozy - see the tagline further down. */
+.player-banner {
+  display: none;
+  height: var(--banner-h);
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  opacity: 0.5;
+  user-select: none;
+}
+.stage[data-size="cozy"] .player-banner,
+.stage[data-size="large"] .player-banner { display: flex; }
+
+.player-banner .banner-row { display: flex; align-items: center; gap: 9px; }
+.player-banner .brand-mark { width: 20px; height: 20px; }
+.player-banner .brand-mark::after { border-left-width: 6px; border-top-width: 4px; border-bottom-width: 4px; }
+.player-banner .wordmark {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  color: var(--txt-mid);
+}
+.player-banner .wordmark b { color: var(--copper); font-weight: 600; }
+.player-banner .tagline { display: none; }
+
+/* Cozy leaves much more free space around a smaller video: the banner becomes a real
+   signature plate rather than an enlarged logo floating in an empty box. */
+.stage[data-size="cozy"] .player-banner { opacity: 0.85; gap: 10px; }
+.stage[data-size="cozy"] .player-banner .brand-mark { width: 38px; height: 38px; }
+.stage[data-size="cozy"] .player-banner .brand-mark::after { border-left-width: 12px; border-top-width: 8px; border-bottom-width: 8px; }
+.stage[data-size="cozy"] .player-banner .wordmark { font-size: 20px; }
+.stage[data-size="cozy"] .player-banner .tagline {
+  display: block;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--txt-low);
+}
+
+.player-error {
+  margin: 18px auto;
+  max-width: 520px;
+  text-align: center;
+  color: var(--err);
+  font-size: 13px;
+  border: 1px dashed rgba(248, 113, 113, 0.4);
+  border-radius: var(--r-lg);
+  padding: 16px;
+}
+
+/* =============================================================== RESPONSIVE */
+
+@media (max-width: 820px) {
+  .app { grid-template-columns: 1fr; }
+
+  .sidebar {
+    position: static;
+    height: auto;
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    overflow-x: auto;
+    border-right: none;
+    border-bottom: 1px solid var(--ink-700);
+  }
+  .sidebar .brand { padding: 0; }
+  .brand-name { display: none; }
+  .nav { flex-direction: row; gap: 4px; }
+  .nav-item { white-space: nowrap; }
+  .sidebar-foot { display: none; }
+
+  .topbar { padding: 12px 14px; }
+  .content { padding: 14px 14px 44px; }
+  .row-head { top: 48px; }
+
+  .row { flex-wrap: wrap; gap: 10px; }
+  .row-actions { width: 100%; }
+  .row-actions button { flex: 1; }
+
+  /* Playlist: on a narrow screen, two columns leave no room for the titles. The two
+     lists stack, shorter so that the dialog fits on the screen. */
+  .dialog-wide { padding: 16px 14px; }
+  .pl-panes { grid-template-columns: minmax(0, 1fr); }
+  .pl-library, .pl-order { height: min(25vh, 200px); }
+}
+
+@media (max-width: 720px) {
+
+  /* On a phone there is no room to give: the player takes everything, whatever the mode
+     chosen on the PC (the setting is per viewer). */
+  .viewport { padding: 0; }
+  /* Top bar: on a phone, the badge alone (the name is in the profile window), the status
+     as a simple dot, and the release name disappears to leave room for the title. */
+  .profile-name, #status-label, .player-topbar .title .t-release { display: none; }
+  .profile-pill { padding: 3px; }
+  .profile-pop { position: fixed; top: 56px; left: 12px; right: 12px; width: auto; }
+  .frame,
+  .stage[data-size="cozy"] .frame,
+  .stage[data-size="large"] .frame { --frame-w: 100cqw; --banner-h: 0px; }
+  .screen { border-radius: 0; box-shadow: none; }
+  .stage[data-size="cozy"] .player-banner,
+  .stage[data-size="large"] .player-banner { display: none; }
+  #size { display: none; }
+
+  .controls { padding: 46px 10px 10px; gap: 6px; }
+  .ctl { padding: 9px; }
+  .ctl svg { width: 22px; height: 22px; }
+  .ctl.big svg { width: 28px; height: 28px; }
+  .scrub { height: 22px; }
+  .scrub-track { height: 4px; }
+  .scrub-knob { transform: translate(-50%, -50%) scale(1); }
+  .time { font-size: 11px; padding: 0 2px; }
+  .volume { display: none; }
+  .popover { width: min(84vw, 280px); max-height: 54vh; }
+  .player-topbar { padding: 10px 12px; }
+}
+
+/* Language switch (EN / FR) : two small buttons, the active one is filled. */
+.lang-switch { display: inline-flex; gap: 2px; }
+.lang-switch:empty { display: none; }
+.lang-btn {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  line-height: 1;
+  padding: 4px 7px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--ink-700);
+  background: transparent;
+  color: var(--txt-low);
+  cursor: pointer;
+}
+.lang-btn:hover { color: var(--txt-hi); }
+.lang-btn.active { background: var(--ink-700); color: var(--txt-hi); cursor: default; }
+.gate-card .lang-switch { margin-top: 14px; }

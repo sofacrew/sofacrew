@@ -1,0 +1,44 @@
+# OS
+Thumbs.db
+Desktop.ini
+.DS_Store
+._*
+
+# Tool
+.claude/settings.local.json
+
+# Node
+node_modules/
+dist/
+*.tsbuildinfo
+.env
+.env.*.local
+
+# Media and transcoding output - big binaries, never versioned
+media/
+cache/
+test/
+*.mkv
+*.mp4
+*.mov
+
+# Real configuration (config.example.json stays tracked)
+config/config.json
+
+# User data (watched episodes, saved rooms): never versioned
+data/
+
+# Series posters placed by hand (images: never versioned)
+posters/
+
+# Logs
+*.log
+
+# Caddy binary (downloaded, not project code) + its local state (certificates, etc.)
+caddy/
+caddy_data/
+caddy_config/
+
+# Local assistant notes: never published
+CLAUDE.md
+.claude/

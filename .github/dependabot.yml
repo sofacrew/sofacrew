@@ -1,0 +1,36 @@
+version: 2
+updates:
+  # npm packages (package.json / package-lock.json)
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      # Test tools change often and never reach a running Sofacrew: one PR for all of them.
+      dev-dependencies:
+        dependency-type: development
+    commit-message:
+      prefix: "deps"
+
+  # The pinned GitHub Actions of the workflows (each one is fixed to a commit)
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: "ci"
+
+  # The base image of the Dockerfile
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    commit-message:
+      prefix: "docker"

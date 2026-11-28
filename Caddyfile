@@ -1,0 +1,15 @@
+# Reverse proxy with automatic HTTPS. Set the SOFACREW_DOMAIN environment variable to
+# your domain name before starting Caddy, for example: SOFACREW_DOMAIN=watch.example.com
+{$SOFACREW_DOMAIN} {
+	# Compress pages, scripts and stylesheets (video segments and images are not
+	# recompressed: Caddy only touches text types).
+	encode zstd gzip
+
+	# HTTPS only for this name for 1 year (the browser then refuses to go back to
+	# plain HTTP for this domain).
+	header Strict-Transport-Security "max-age=31536000"
+
+	# SOFACREW_UPSTREAM is set by compose.yaml (sofacrew:8080); outside Docker it defaults to
+	# Sofacrew on this same machine.
+	reverse_proxy {$SOFACREW_UPSTREAM:localhost:8080}
+}

@@ -1,0 +1,3 @@
+# Issues go through the forms (the doctor report is required for a bug).
+# Vulnerabilities must not be reported here: see SECURITY.md.
+blank_issues_enabled: false

@@ -1,0 +1,36 @@
+name: Feature request
+description: Suggest an improvement
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Sofacrew is a small tool to watch **your own videos** with friends, and it is maintained when time allows. A request that explains the problem it solves has the best chance.
+
+        Features that find, fetch, index or share content that is not yours (torrent clients, scrapers, link aggregators, public catalogues) are out of scope and will be declined.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would this solve?
+      description: Describe the situation, not only the solution.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would you like to see?
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives you considered
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before sending
+      options:
+        - label: I searched the existing issues.
+          required: true
+        - label: I understand that this is a small project and that an answer can take time.
+          required: true

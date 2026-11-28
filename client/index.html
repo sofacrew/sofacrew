@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sofacrew · Console</title>
+  <link rel="stylesheet" href="/css/fonts.css">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <!-- Host entry gate -->
+  <div id="gate" class="gate" hidden>
+    <div class="gate-card">
+      <div class="brand">
+        <div class="brand-mark"></div>
+        <div class="brand-name">SOFACREW</div>
+      </div>
+      <p data-i18n="gate.intro">Local administration console. Reserved for the host.</p>
+      <form id="gate-form" class="gate-form">
+        <input id="gate-password" type="password" placeholder="Host password" data-i18n-placeholder="gate.passwordPlaceholder" autocomplete="current-password" autofocus>
+        <button type="submit" class="primary" data-i18n="gate.unlock">Unlock</button>
+        <span id="gate-error" class="error-text" hidden></span>
+      </form>
+      <span class="lang-switch"></span>
+    </div>
+  </div>
+
+  <!-- Console -->
+  <div id="app" class="app" hidden>
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark"></div>
+        <div class="brand-name">SOFACREW</div>
+      </div>
+
+      <nav class="nav">
+        <button class="nav-item active" data-view="library">
+          <span data-i18n="nav.library">Library</span><span class="count" id="nav-count-media">—</span>
+        </button>
+        <button class="nav-item" data-view="rooms">
+          <span data-i18n="nav.rooms">Active rooms</span><span class="count" id="nav-count-rooms">—</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div class="sidebar-stat"><span class="micro" data-i18n="stat.cache">Cache space</span><span class="v" id="stat-disk">—</span></div>
+        <div class="sidebar-stat"><span class="micro" data-i18n="stat.viewers">Viewers</span><span class="v" id="stat-viewers">—</span></div>
+        <div class="sidebar-stat"><span class="micro" data-i18n="stat.host">Host</span><span class="v" id="stat-host">—</span></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <h1 id="view-title" data-i18n="nav.library">Library</h1>
+        <span class="tag mono" id="view-sub"></span>
+        <div class="spacer"></div>
+        <span class="lang-switch"></span>
+        <button class="ghost" id="refresh" data-i18n="common.refresh">Refresh</button>
+      </header>
+
+      <div class="content">
+        <section id="view-library">
+          <div class="filterbar">
+            <span class="micro" data-i18n="filter.show">Show</span>
+            <label class="check"><input type="checkbox" id="f-encoded" checked><span data-i18n="filter.encoded">Encoded files</span><span class="count" id="f-encoded-count">0</span></label>
+            <label class="check"><input type="checkbox" id="f-raw" checked><span data-i18n="filter.raw">Unencoded files</span><span class="count" id="f-raw-count">0</span></label>
+            <label class="check"><input type="checkbox" id="f-watched" checked><span data-i18n="filter.watched">Already watched</span><span class="count" id="f-watched-count">0</span></label>
+            <div class="spacer"></div>
+            <button class="violet" id="playlist-open" hidden title="A room that chains the ready episodes you pick, from several series, in the order you want" data-i18n="btn.playlist" data-i18n-title="btn.playlistTitle">Playlist</button>
+            <button id="previews-all" hidden data-i18n="btn.completeAll">Complete episodes</button>
+            <button class="primary" id="encode-new" hidden data-i18n="btn.encodeNew">Encode the new ones</button>
+            <button id="encode-all" data-i18n="btn.encodeAll">Transcode everything</button>
+          </div>
+          <div id="queue-banner" hidden></div>
+          <div id="library-body"></div>
+          <div id="room-link" class="link-out" hidden></div>
+        </section>
+
+        <section id="view-rooms" hidden>
+          <div id="rooms-body"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <dialog id="playlist-dialog" class="dialog dialog-wide" aria-labelledby="playlist-title">
+    <h2 id="playlist-title" data-i18n="playlist.title">Playlist</h2>
+    <p class="dialog-sub" id="pl-sub" data-i18n="playlist.sub">Tick ready episodes, from several series if you like. They play in the order on the right, which you can change with the arrows.</p>
+    <div class="pl-quick">
+      <button id="pl-next" type="button" data-i18n="playlist.next">Next unwatched of each series</button>
+      <button id="pl-clear" type="button" class="ghost" data-i18n="playlist.clear">Untick all</button>
+    </div>
+    <div class="pl-panes">
+      <section class="pl-pane" aria-label="Ready episodes" data-i18n-aria="playlist.readyEpisodes">
+        <div class="pl-pane-head micro" data-i18n="playlist.readyEpisodes">Ready episodes</div>
+        <div class="pl-library" id="pl-library"></div>
+      </section>
+      <section class="pl-pane" aria-label="Room order" data-i18n-aria="playlist.roomOrder">
+        <div class="pl-pane-head micro"><span id="pl-order-head" data-i18n="playlist.orderHead">Room order</span> <span class="pl-summary" id="pl-summary"></span></div>
+        <ol class="pl-order" id="pl-order"></ol>
+      </section>
+    </div>
+    <fieldset class="pl-position" id="pl-position" hidden>
+      <legend class="micro" data-i18n="playlist.where">Where to add them</legend>
+      <label><input type="radio" name="pl-position" value="end" checked> <span data-i18n="playlist.atEnd">At the end of the room</span></label>
+      <label><input type="radio" name="pl-position" value="next"> <span data-i18n="playlist.afterCurrent">Right after the current episode</span></label>
+    </fieldset>
+    <div class="dialog-actions">
+      <button id="pl-cancel" type="button" data-i18n="common.cancel">Cancel</button>
+      <button class="primary" id="pl-create" type="button" data-i18n="playlist.createOne">Create the room</button>
+    </div>
+  </dialog>
+
+  <script type="module" src="/js/admin.js"></script>
+</body>
+</html>

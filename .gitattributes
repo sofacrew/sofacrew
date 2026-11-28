@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.bat text eol=crlf
+*.mkv binary
+*.mp4 binary
+*.mov binary
+*.sh text eol=lf
+Dockerfile text eol=lf

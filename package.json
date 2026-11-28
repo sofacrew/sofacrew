@@ -1,0 +1,35 @@
+{
+  "name": "sofacrew",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Self-hosted synchronised video player: watch your own videos together in rooms, guests only need a link.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "start": "node server/index.js",
+    "test": "vitest run",
+    "doctor": "node tools/doctor.js",
+    "notices": "node tools/third-party-notices.js",
+    "notices:check": "node tools/third-party-notices.js --check"
+  },
+  "dependencies": {
+    "@fontsource/ibm-plex-mono": "^5.3.0",
+    "@fontsource/ibm-plex-sans": "^5.3.0",
+    "express": "^4.19.2",
+    "hls.js": "^1.5.15",
+    "jassub": "^1.7.16",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "vitest": "^2.1.1"
+  },
+  "overrides": {
+    "qs": "^6.16.0"
+  },
+  "allowScripts": {
+    "esbuild@0.21.5": true
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

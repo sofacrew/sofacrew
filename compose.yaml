@@ -1,0 +1,71 @@
+# Sofacrew with Docker Compose.
+#
+#   cp .env.example .env        # then edit .env (at least SOFACREW_MEDIA, ideally the password)
+#   docker compose up -d        # Sofacrew on http://localhost:8080 (this machine only)
+#
+# To reach it from the internet with automatic HTTPS, set SOFACREW_DOMAIN in .env, forward
+# ports 80 and 443 of your router to this machine, and start the proxy as well:
+#   docker compose --profile public up -d
+services:
+  sofacrew:
+    build: .
+    restart: unless-stopped
+    # Published on this machine only. The proxy below (or a VPN) is how others get in.
+    ports:
+      - "127.0.0.1:${SOFACREW_PORT:-8080}:8080"
+    environment:
+      # Empty = a strong random password is generated on the first start and saved in the
+      # config volume (read it with: docker compose exec sofacrew cat config/config.json).
+      SOFACREW_HOST_PASSWORD: "${SOFACREW_HOST_PASSWORD:-}"
+      # The proxy container reaches Sofacrew from a private network address: trust it to say who
+      # the real visitor is (X-Forwarded-For), otherwise everybody would share one lockout
+      # counter. Safe here ONLY because the port is only published on 127.0.0.1: if you
+      # publish it on another address, put the proxy's own address here instead.
+      SOFACREW_TRUST_PROXY: "loopback, uniquelocal"
+    volumes:
+      # Your videos, read-only: Sofacrew never writes into this folder.
+      - "${SOFACREW_MEDIA:-./media}:/app/media:ro"
+      - sofacrew-cache:/app/cache
+      - sofacrew-data:/app/data
+      - sofacrew-config:/app/config
+      # Optional posters (one image per series).
+      - "${SOFACREW_POSTERS:-./posters}:/app/posters:ro"
+    # Hardening: nothing is writable except the volumes and a scratch /tmp.
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    # Hardware encoding on Linux (Intel / AMD, VAAPI): uncomment the next two lines, and use
+    # the group id of your "render" group (find it with: getent group render).
+    # devices:
+    #   - /dev/dri:/dev/dri
+    # group_add:
+    #   - "992"
+
+  # HTTPS reverse proxy (Caddy, certificates obtained and renewed automatically).
+  caddy:
+    profiles: ["public"]
+    image: caddy:2
+    restart: unless-stopped
+    depends_on:
+      - sofacrew
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      SOFACREW_DOMAIN: "${SOFACREW_DOMAIN:-localhost}"
+      SOFACREW_UPSTREAM: "sofacrew:8080"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  sofacrew-cache:
+  sofacrew-data:
+  sofacrew-config:
+  caddy-data:
+  caddy-config:
