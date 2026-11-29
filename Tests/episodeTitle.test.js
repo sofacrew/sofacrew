@@ -3,15 +3,15 @@ import { titleParts, releaseOf, documentTitle } from '../client/js/episodeTitle.
 
 describe('releaseOf: the release name after the episode number', () => {
   it('S01E07 format', () => {
-    expect(releaseOf('Silver Ace S04E19 SUBFRENCH 1080p CR WEB-DL AAC2.0 x264-GROUP'))
-      .toBe('SUBFRENCH 1080p CR WEB-DL AAC2.0 x264-GROUP');
-    expect(releaseOf('Moonfall S01E07 MULTi AD 1080p CR WEB-DL AAC2.0 x264-GROUP'))
-      .toBe('MULTi AD 1080p CR WEB-DL AAC2.0 x264-GROUP');
+    expect(releaseOf('Silver Ace S04E19 SUBFRENCH 1080p WEB-DL AAC2.0 x264-GROUP'))
+      .toBe('SUBFRENCH 1080p WEB-DL AAC2.0 x264-GROUP');
+    expect(releaseOf('Moonfall S01E07 MULTi AD 1080p WEB-DL AAC2.0 x264-GROUP'))
+      .toBe('MULTi AD 1080p WEB-DL AAC2.0 x264-GROUP');
   });
 
   it('1x05 format, absolute numbering and EP05', () => {
     expect(releaseOf('Harbor 1x05 1080p')).toBe('1080p');
-    expect(releaseOf('[GroupName] One Piece - 1100 (1080p) [ABC]')).toBe('(1080p) [ABC]');
+    expect(releaseOf('[GroupName] Silver Ace - 1100 (1080p) [ABC]')).toBe('(1080p) [ABC]');
     expect(releaseOf('Show EP07 720p')).toBe('720p');
   });
 

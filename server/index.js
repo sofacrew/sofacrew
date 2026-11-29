@@ -191,7 +191,7 @@ setInterval(() => failedAttempts.sweep(), 10 * 60 * 1000).unref();
 // The password only travels in the x-host-password header, never in the URL (which
 // ends up in the browser history and in proxy logs).
 function requireHostPassword(req, res, next) {
-  const ip = req.ip || req.socket.remoteAddress || 'inconnue';
+  const ip = req.ip || req.socket.remoteAddress || 'unknown';
   if (failedAttempts.isLocked(ip)) {
     return res.status(429).json({ error: 'too many attempts, try again later' });
   }
@@ -655,7 +655,7 @@ function requireRoomToken(req, res, next) {
 }
 
 app.post('/api/rooms/:roomId/avatar', requireRoomToken, express.raw({ type: 'image/jpeg', limit: AVATAR_MAX_BYTES }), (req, res) => {
-  const ip = req.ip || req.socket.remoteAddress || 'inconnue';
+  const ip = req.ip || req.socket.remoteAddress || 'unknown';
   if (avatarUploads.isLocked(ip)) return res.status(429).json({ error: 'too many uploads, try again later' });
   avatarUploads.registerFailure(ip); // the limiter counts every upload here, accepted or not
   if (!Buffer.isBuffer(req.body)) return res.status(415).json({ error: 'image/jpeg expected' });

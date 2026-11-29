@@ -4,7 +4,7 @@
 import { episodeLabel } from './invite.js';
 
 // The release name after the episode number, without the leading dots and dashes:
-// "SUBFRENCH 1080p CR WEB-DL AAC2.0 x264-GROUP".
+// "SUBFRENCH 1080p WEB-DL AAC2.0 x264-GROUP".
 const AFTER_EPISODE = /\bS\d{1,2}[\s._-]*E\d{1,4}\b|\b\d{1,2}x\d{2,3}\b|\s-\s\d{1,4}(?:v\d)?(?=\s|\(|\[|$)|\b(?:EP|E|Episode)[\s._-]?\d{1,4}\b/i;
 
 export function releaseOf(title) {

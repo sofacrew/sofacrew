@@ -29,7 +29,7 @@ describe('inviteTitle', () => {
   });
 
   it('an episode without a season (absolute numbering of releases)', () => {
-    expect(inviteTitle([ep('One Piece', null, 1100, { fileName: 'One Piece - 1100.mkv' })])).toBe('One Piece E1100');
+    expect(inviteTitle([ep('Silver Ace', null, 1100, { fileName: 'Silver Ace - 1100.mkv' })])).toBe('Silver Ace E1100');
   });
 
   it('several consecutive episodes: from one to the other', () => {

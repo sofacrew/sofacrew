@@ -37,6 +37,13 @@ Ce n'est pas un service de streaming : il ne fournit aucun contenu, n'a pas de c
 
 ## Démarrage rapide
 
+Commencez par récupérer le code :
+
+```
+git clone https://github.com/sofacrew/sofacrew.git
+cd sofacrew
+```
+
 **Avec Docker** (recommandé sous Linux, sur un NAS ou un serveur) :
 
 ```
@@ -44,7 +51,7 @@ cp .env.example .env          # mettez SOFACREW_MEDIA sur le dossier de vos vid�
 docker compose up -d
 ```
 
-Ouvrez ensuite <http://localhost:8080>. Au premier démarrage, Sofacrew génère un mot de passe hôte solide et l'enregistre dans le volume de configuration : lisez-le avec `docker compose exec sofacrew cat config/config.json` (ou renseignez `SOFACREW_HOST_PASSWORD` dans `.env` avant de démarrer). Dans Docker, l'encodage utilise l'encodeur logiciel, qui marche partout ; pour utiliser un GPU sous Linux, voir les commentaires de `compose.yaml`.
+Il n'y a pas d'image toute prête : le premier démarrage la construit sur votre machine, ce qui prend quelques minutes. Ouvrez ensuite <http://localhost:8080>. Au premier démarrage, Sofacrew génère un mot de passe hôte solide et l'enregistre dans le volume de configuration : lisez-le avec `docker compose exec sofacrew cat config/config.json` (ou renseignez `SOFACREW_HOST_PASSWORD` dans `.env` avant de démarrer). Dans Docker, l'encodage utilise l'encodeur logiciel, qui marche partout ; pour utiliser un GPU sous Linux, voir les commentaires de `compose.yaml`.
 
 **Sans Docker :**
 

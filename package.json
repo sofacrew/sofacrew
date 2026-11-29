@@ -4,6 +4,14 @@
   "private": true,
   "description": "Self-hosted synchronised video player: watch your own videos together in rooms, guests only need a link.",
   "license": "MIT",
+  "homepage": "https://github.com/sofacrew/sofacrew#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sofacrew/sofacrew.git"
+  },
+  "bugs": {
+    "url": "https://github.com/sofacrew/sofacrew/issues"
+  },
   "type": "module",
   "scripts": {
     "start": "node server/index.js",
@@ -22,9 +30,6 @@
   },
   "devDependencies": {
     "vitest": "^5.1.2"
-  },
-  "allowScripts": {
-    "esbuild@0.21.5": true
   },
   "engines": {
     "node": ">=20"
