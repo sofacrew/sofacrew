@@ -37,6 +37,13 @@ It is not a streaming service: it provides no content, has no catalogue, does no
 
 ## Quick start
 
+First get the code:
+
+```
+git clone https://github.com/sofacrew/sofacrew.git
+cd sofacrew
+```
+
 **With Docker** (recommended on Linux, a NAS or a server):
 
 ```
@@ -44,7 +51,7 @@ cp .env.example .env          # set SOFACREW_MEDIA to the folder with your video
 docker compose up -d
 ```
 
-Then open <http://localhost:8080>. On the first start Sofacrew generates a strong host password and saves it in the config volume: read it with `docker compose exec sofacrew cat config/config.json` (or set `SOFACREW_HOST_PASSWORD` in `.env` before starting). Inside Docker, encoding uses the software encoder, which works everywhere; to use a GPU on Linux see the comments in `compose.yaml`.
+There is no ready-made image: the first start builds it on your machine, which takes a few minutes. Then open <http://localhost:8080>. On the first start Sofacrew generates a strong host password and saves it in the config volume: read it with `docker compose exec sofacrew cat config/config.json` (or set `SOFACREW_HOST_PASSWORD` in `.env` before starting). Inside Docker, encoding uses the software encoder, which works everywhere; to use a GPU on Linux see the comments in `compose.yaml`.
 
 **Without Docker:**
 

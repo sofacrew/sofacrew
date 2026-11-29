@@ -10,8 +10,8 @@ import { startWatchedTracker } from '../server/library/watchedTracker.js';
 
 describe('parseEpisodeName: real file names', () => {
   const real = [
-    ['Moonfall S01E03 MULTi AD 1080p CR WEB-DL AAC2.0 x264-GROUP.mkv', 'Moonfall', 1, 3],
-    ['Moonfall S01E06 MULTi AD 1080p CR WEB-DL AAC2.0 H.264-GROUP.mkv', 'Moonfall', 1, 6],
+    ['Moonfall S01E03 MULTi AD 1080p WEB-DL AAC2.0 x264-GROUP.mkv', 'Moonfall', 1, 3],
+    ['Moonfall S01E06 MULTi AD 1080p WEB-DL AAC2.0 H.264-GROUP.mkv', 'Moonfall', 1, 6],
     ['Lantern Hill - S01E09 - ONE.mkv', 'Lantern Hill', 1, 9],
     ['Harbor S17E48 SUBFRENCH 1080p.mkv', 'Harbor', 17, 48],
   ];
@@ -27,15 +27,15 @@ describe('parseEpisodeName: real file names', () => {
 
 describe('parseEpisodeName: common release forms', () => {
   it('absolute numbering with a group in square brackets', () => {
-    expect(parseEpisodeName('[GroupName] Sousou no Frieren - 05 (1080p) [ABCD1234].mkv'))
-      .toMatchObject({ series: 'Sousou no Frieren', season: null, episode: 5 });
-    expect(parseEpisodeName('[Erai-raws] Kimetsu no Yaiba - 12v2 [1080p][Multiple Subtitle].mkv'))
-      .toMatchObject({ series: 'Kimetsu no Yaiba', episode: 12 });
+    expect(parseEpisodeName('[GroupName] Glass Orchard - 05 (1080p) [ABCD1234].mkv'))
+      .toMatchObject({ series: 'Glass Orchard', season: null, episode: 5 });
+    expect(parseEpisodeName('[GroupName] Copper Tide - 12v2 [1080p][Multiple Subtitle].mkv'))
+      .toMatchObject({ series: 'Copper Tide', episode: 12 });
   });
 
-  it('4-digit episodes (One Piece)', () => {
-    expect(parseEpisodeName('One.Piece.S01E1100.MULTI.1080p.WEB.x264-GRP.mkv'))
-      .toMatchObject({ series: 'One Piece', season: 1, episode: 1100 });
+  it('4-digit episodes (Silver Ace)', () => {
+    expect(parseEpisodeName('Silver.Ace.S01E1100.MULTI.1080p.WEB.x264-GRP.mkv'))
+      .toMatchObject({ series: 'Silver Ace', season: 1, episode: 1100 });
   });
 
   it('1x05 and EP07 forms', () => {
@@ -57,7 +57,7 @@ describe('parseEpisodeName: common release forms', () => {
 describe('normalizeSeriesKey', () => {
   it('ignores case, accents and punctuation', () => {
     expect(normalizeSeriesKey('MOONFALL')).toBe(normalizeSeriesKey('Moonfall'));
-    expect(normalizeSeriesKey('Re:Zero')).toBe(normalizeSeriesKey('re zero'));
+    expect(normalizeSeriesKey('Star:Lantern')).toBe(normalizeSeriesKey('star lantern'));
     expect(normalizeSeriesKey('Détective Conan')).toBe(normalizeSeriesKey('detective conan'));
   });
 });

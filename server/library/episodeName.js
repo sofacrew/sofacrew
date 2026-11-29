@@ -32,7 +32,7 @@ export function parseEpisodeName(fileName) {
     return key ? { series: name, seriesKey: key, season, episode } : { ...NONE };
   };
 
-  // S01E03, s1e3 (up to 4 episode digits: One Piece S01E1100)
+  // S01E03, s1e3 (up to 4 episode digits: Silver Ace S01E1100)
   let m = /^(.*?)[\s._-]*\bS(\d{1,2})[\s._-]*E(\d{1,4})\b/i.exec(noGroup);
   if (m && clean(m[1])) return found(m[1], Number(m[2]), Number(m[3]));
 
