@@ -147,6 +147,7 @@ Quelle que soit la voie, choisissez d'abord un mot de passe hôte solide : il pr
 ## Sécurité
 
 - Le mot de passe hôte ne voyage que dans l'en-tête `x-host-password`, jamais dans une URL. Les échecs sont limités (10 par IP sur 10 minutes, puis `429`).
+- La console ne garde le mot de passe hôte que le temps de l'onglet du navigateur. Cochez *Se souvenir de moi sur cet appareil* pour le garder après un redémarrage du navigateur : ne le faites que sur une machine de confiance, car quiconque peut ouvrir ce profil de navigateur peut le lire.
 - Le jeton d'une room ouvre les fichiers des épisodes de SA room et rien d'autre ; une room verrouillée ou un navigateur exclu n'obtient ni page, ni média, ni affiche.
 - Les entrées sont validées à chaque frontière : messages WebSocket, requêtes HTTP, et chaque chemin de fichier dérivé d'une entrée utilisateur (path traversal).
 - Durcissement WebSocket : limites de taille et de débit, nettoyage des connexions fantômes par ping/pong, une trame malformée ne peut pas arrêter le serveur.

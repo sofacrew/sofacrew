@@ -147,6 +147,7 @@ Whichever you choose, set a strong host password first: it protects the console.
 ## Security
 
 - The host password only travels in the `x-host-password` header, never in a URL. Failed attempts are limited (10 per IP per 10 minutes, then `429`).
+- The console keeps the host password for the life of the browser tab only. Tick *Remember me on this device* to keep it across browser restarts: do that only on a machine you trust, since anyone who can open that browser profile can read it.
 - A room token opens the files of its own room's episodes and nothing else; locked rooms and kicked browsers get no page, no media, no poster.
 - Inputs are validated at every boundary: WebSocket messages, HTTP requests, and every file path derived from user input (path traversal).
 - WebSocket hardening: size and rate limits, ping/pong cleanup of ghost connections, a malformed frame cannot stop the server.

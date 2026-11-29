@@ -16,6 +16,7 @@ export default {
     // ---- host gate
     'gate.intro': 'Console d\'administration locale. Réservée à l\'hôte.',
     'gate.passwordPlaceholder': 'Mot de passe hôte',
+    'gate.remember': 'Se souvenir de moi sur cet appareil',
     'gate.unlock': 'Déverrouiller',
     'gate.wrongPassword': 'Mot de passe hôte incorrect.',
 
