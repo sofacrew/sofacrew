@@ -16,6 +16,7 @@ export default {
     // ---- host gate
     'gate.intro': 'Local administration console. Reserved for the host.',
     'gate.passwordPlaceholder': 'Host password',
+    'gate.remember': 'Remember me on this device',
     'gate.unlock': 'Unlock',
     'gate.wrongPassword': 'Wrong host password.',
 

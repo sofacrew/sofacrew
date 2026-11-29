@@ -2,20 +2,24 @@ import { episodeLabel, inviteMessage } from './invite.js';
 import { createPlaylistDialog } from './playlistDialog.js';
 import { createAvatar } from './avatars.js';
 import { initI18n, t, tServer } from './i18n.js';
+import { createHostPasswordStore } from './hostPasswordStore.js';
 
 initI18n({ storage: localStorage });
 
 const gate = document.getElementById('gate');
 const gateForm = document.getElementById('gate-form');
 const gatePassword = document.getElementById('gate-password');
+const gateRemember = document.getElementById('gate-remember');
 const gateError = document.getElementById('gate-error');
 const app = document.getElementById('app');
 
-const STORAGE_KEY = 'sofacrew_host_password';
+// Reading a storage can throw (blocked site data): the store copes with a missing one.
+const storageOrNull = (name) => { try { return window[name]; } catch { return null; } };
+const passwordStore = createHostPasswordStore({ session: storageOrNull('sessionStorage'), local: storageOrNull('localStorage') });
 let pollTimer = null;
 let currentView = 'library';
 
-const getPassword = () => localStorage.getItem(STORAGE_KEY) || '';
+const getPassword = () => passwordStore.get();
 
 async function api(url, options = {}) {
   const res = await fetch(url, {
@@ -23,7 +27,7 @@ async function api(url, options = {}) {
     headers: { ...(options.headers || {}), 'x-host-password': getPassword() },
   });
   if (res.status === 401) {
-    localStorage.removeItem(STORAGE_KEY);
+    passwordStore.clear();
     showGate(t('gate.wrongPassword'));
     throw new Error('unauthorized');
   }
@@ -53,7 +57,8 @@ function showApp() {
 
 gateForm.addEventListener('submit', async (event) => {
   event.preventDefault();
-  localStorage.setItem(STORAGE_KEY, gatePassword.value);
+  passwordStore.save(gatePassword.value, gateRemember.checked);
+  gatePassword.value = '';
   try {
     await api('/api/admin/files');
     showApp();

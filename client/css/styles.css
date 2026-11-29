@@ -537,6 +537,8 @@ input::placeholder { color: var(--txt-low); }
 .gate-card p { color: var(--txt-mid); font-size: 13px; margin: 0 0 16px; }
 .gate-form { display: flex; flex-direction: column; gap: 10px; }
 .gate-form input { padding: 9px 12px; }
+.gate-remember { display: flex; align-items: center; gap: 8px; color: var(--txt-mid); font-size: 13px; cursor: pointer; }
+.gate-form .gate-remember input { padding: 0; margin: 0; }
 
 /* Generated room link banner */
 .link-out {
