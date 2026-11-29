@@ -14,6 +14,7 @@ import { AVATAR_STORAGE_KEY, checkSourceFile, processImageFile, isStoredAvatar, 
 import { loadViewerKey } from './viewerKey.js';
 import { titleParts, documentTitle } from './episodeTitle.js';
 import { initI18n, t, tServer, getLocale } from './i18n.js';
+import { refusalMessage } from './refusal.js';
 
 // Access to the browser storage: it may be unavailable (private browsing, blocked
 // data). Everything then works without it, simply with no memory.
@@ -1175,18 +1176,13 @@ function scheduleReconnect() {
 // reconnection (it would be refused every time), playback stops and the reason is
 // shown. Close codes 4401 (kicked), 4403 (locked) and 4410 (room closed), see
 // wsHandler.js and roomManager.js.
-const REFUSAL_TEXT = {
-  kicked: () => t('refusal.kicked'),
-  locked: () => t('refusal.locked'),
-  closed: () => t('refusal.closed'),
-};
 function stopForRefusal(reason) {
   intentionalClose = true;
   clearTimeout(reconnectTimer);
   try { video.pause(); } catch { /* nothing to stop */ }
   teardownMedia();
   setStatus('gone');
-  showError(REFUSAL_TEXT[reason]?.() || t('refusal.denied'));
+  showError(refusalMessage(reason));
 }
 
 function connectWebSocket() {
